@@ -132,7 +132,6 @@ const ProductCreateModal = ({
             </FormRow>
 
             <FormRow>
-                <TextField name="icps" label={t('products.addProductForm.label.icps')} placeholder={t('products.addProductForm.placeholder.icps')} />
                 <SelectField
                     name="productGroup"
                     label={t('products.addProductForm.label.productType')}

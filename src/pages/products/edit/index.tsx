@@ -74,7 +74,6 @@ const ProductsEdit = () => {
             shortName: productById.shortName,
             description: productById.description ?? undefined,
             gtin: productById.gtin,
-            icps: productById.classification?.icps,
             productGroup: productById.productGroup,
             manufacturerCountry: productById.manufacturerCountry,
             aggregationQuantity: productById.aggregationQuantity,
@@ -155,7 +154,7 @@ const ProductsEdit = () => {
                                 <TextAreaField name="description" label={t('products.addProductForm.label.description')} initialValue={productById.description} rules={[{ max: 200, message: t('products.validation.max200') }]} placeholder={t('products.addProductForm.placeholder.description')} />
                             </FormRow>
                             <FormRow>
-                                <TextField name={['gtin', 'unit']} label={t('products.gtin.unit')} initialValue={productById.gtin.unit} rules={[ { required: true, message: t('products.addProductForm.validation.required.gtin') }, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.icps')} />
+                                <TextField name={['gtin', 'unit']} label={t('products.gtin.unit')} initialValue={productById.gtin.unit} rules={[ { required: true, message: t('products.addProductForm.validation.required.gtin') }, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                                 <TextField name={['gtin', 'group']} label={t('products.gtin.group')} initialValue={productById.gtin.group} rules={[ { required: false}, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                             </FormRow>
                             <FormRow>
@@ -163,7 +162,6 @@ const ProductsEdit = () => {
                                 <TextField name={['gtin', 'box_lv_2']} label={t('products.gtin.box_lv_2')} initialValue={productById.gtin.box_lv_2} rules={[ { required: false}, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                             </FormRow>
                             <FormRow>
-                                <TextField name="icps" label={t('products.addProductForm.label.icps')} initialValue={productById.classification?.icps} rules={[ { required: true, message: t('products.validation.required') }, { pattern: /^\d{14}$/, message: t('products.validation.icps') }, ]} placeholder={t('products.addProductForm.placeholder.icps')} />
                                 <SelectField
                                     name="productGroup"
                                     label={t('products.addProductForm.label.productType')}

@@ -1854,7 +1854,6 @@ const en = {
       max200: "Maximum length is 200 characters",
       number: "Enter a valid number",
       decimal: "Enter a valid number (integer or decimal)",
-      icps: "Enter a valid ICPS (14 digits)",
       price: "Enter a valid price"
     },
     addProductForm: {
@@ -1883,7 +1882,6 @@ const en = {
         description: "Enter description",
         gtin: "Enter GTIN",
         barcode: "Enter barcode",
-        icps: "Enter ICPS",
         productType: "Enter product type",
         aggregationQuantity: "Enter aggregation quantity",
         expiration: "Enter expiration date",
@@ -1899,7 +1897,6 @@ const en = {
         required: {
           gtin: "GTIN is required",
           barcode: "Barcode is required",
-          icps: "ICPS is required",
           productType: "Product type is required",
           aggregationQuantity: "Aggregation quantity is required",
           expiration: "Expiration is required",
@@ -1914,7 +1911,6 @@ const en = {
         pattern: {
           gtin: "Enter a valid GTIN (14 digits)",
           barcode: "Enter a valid barcode (8 to 14 digits)",
-          icps: "Enter a valid ICPS (14 digits)",
           aggregationQuantity: "Enter a valid number",
           expiration: "Enter a valid number",
           measurementUnit: "Maximum length is 10 characters",

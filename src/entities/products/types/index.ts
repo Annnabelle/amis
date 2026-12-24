@@ -55,16 +55,12 @@ export type Weight = {
     gross: number;
 }
 
-/**
- * Значения формы товара. Шире запроса: icps форма спрашивает, а сервер
- * выводит классификацию сам — в CreateProductDto такого поля нет.
- */
+/** Значения формы товара. */
 export type ProductFormValues = {
     name: string;
     shortName: string;
     description?: string;
     gtin: Gtin;
-    icps?: string;
     productGroup: string;
     manufacturerCountry: string;
     aggregationQuantity: number;
