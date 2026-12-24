@@ -1,10 +1,13 @@
-import type { UpdateLeadStatusDto } from "@edem2000/amis.contracts/api/leads/requests";
+import type {
+  GetLeadsDto,
+  UpdateLeadStatusDto,
+} from "@edem2000/amis.contracts/api/leads/requests";
 import type {
   GetLeadResponseDto,
   UpdateLeadStatusResponseDto,
 } from "@edem2000/amis.contracts/api/leads/responses";
 import { mapLeadDtoToEntity } from "entities/leads/mappers";
-import type { Lead, LeadList, LeadListQuery } from "entities/leads/types";
+import type { Lead, LeadList } from "entities/leads/types";
 import {
   ApiTags,
   LIST_TAG_ID,
@@ -17,7 +20,7 @@ import { endpointAccessMap } from "shared/config/endpointAccessMap";
 
 export const leadsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getLeads: build.query<LeadList, LeadListQuery>({
+    getLeads: build.query<LeadList, GetLeadsDto>({
       query: (params) => request(endpointAccessMap.leadsList, { params }),
       transformResponse: toPaginated(mapLeadDtoToEntity),
       providesTags: [{ type: ApiTags.Lead, id: LIST_TAG_ID }],

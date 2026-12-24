@@ -9,7 +9,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useCreateDeliveryRouteMutation } from 'entities/deliveryRoutes/api';
-import { mapDeliveryRouteFormToCreateDto, type DeliveryRouteFormValues } from 'entities/deliveryRoutes/mappers';
+import {
+  DeliveryRouteContractError,
+  mapDeliveryRouteFormToCreateDto,
+  type DeliveryRouteFormValues,
+} from 'entities/deliveryRoutes/mappers';
 import { getApiErrorMessage } from 'shared/api';
 import { useSubmitGuard } from 'shared/lib/useSubmitGuard';
 import { useGetSalesOrdersQuery } from 'entities/salesOrders/api';
@@ -142,15 +146,20 @@ const DeliveryRoutesCreate = () => {
     }
 
     try {
-      const payload = mapDeliveryRouteFormToCreateDto(
-        { ...values, salesOrderIds: selectedOrderIds },
-        finalCompanyId
-      );
+      const payload = mapDeliveryRouteFormToCreateDto({
+        ...values,
+        salesOrderIds: selectedOrderIds,
+      });
       await createDeliveryRoute(payload).unwrap();
       notify.success(t('deliveryRoutes.messages.success.create'));
       form.resetFields();
       navigate(listPath);
     } catch (error: unknown) {
+      if (error instanceof DeliveryRouteContractError) {
+        notify.error(t('deliveryRoutes.validation.crewRequired'));
+        return;
+      }
+
       notify.error(
         getApiErrorMessage(error, t('deliveryRoutes.messages.error.create'))
       );

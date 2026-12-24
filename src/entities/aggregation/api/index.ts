@@ -1,4 +1,6 @@
 import type {
+  CreateAggregationReportDto,
+  GetAggregationReportUnitsQueryDto,
   GetAggregationReportsParamsDto,
   GetOneAggregationReportDto,
 } from "@edem2000/amis.contracts/api/reports/requests";
@@ -15,7 +17,6 @@ import { mapUnitsDtoToEntity } from "entities/aggregation/mappers/units";
 import type {
   AggregationReport,
   AggregationReportList,
-  CreateAggregationReport,
 } from "entities/aggregation/types";
 import type { AggregationUnitCodeList } from "entities/aggregation/types/units";
 import {
@@ -60,7 +61,7 @@ export const aggregationApi = baseApi.injectEndpoints({
 
     getAggregationReportUnits: build.query<
       AggregationUnitCodeList,
-      { aggregationId: string; page?: number; limit?: number }
+      GetAggregationReportUnitsQueryDto & { aggregationId: string }
     >({
       query: ({ aggregationId, page, limit }) =>
         request(endpointAccessMap.aggregationReportUnitsRead, {
@@ -79,7 +80,7 @@ export const aggregationApi = baseApi.injectEndpoints({
 
     createAggregationReport: build.mutation<
       AggregationReport,
-      CreateAggregationReport
+      CreateAggregationReportDto
     >({
       query: (data) =>
         request(endpointAccessMap.aggregationReportsCreate, { data }),

@@ -1,5 +1,5 @@
 import type { Paginated } from 'shared/api';
-import type {PackageType, HexString, MultiLanguage} from "shared/types/dtos";
+import type {PackageType, MultiLanguage} from "shared/types/dtos";
 
 export type ProductClassification = {
     icps: string;
@@ -55,39 +55,27 @@ export type Weight = {
     gross: number;
 }
 
-export type CreateProduct = {
+/**
+ * Значения формы товара. Шире запроса: icps форма спрашивает, а сервер
+ * выводит классификацию сам — в CreateProductDto такого поля нет.
+ */
+export type ProductFormValues = {
     name: string;
     shortName: string;
     description?: string;
     gtin: Gtin;
-    icps: string;
-    productType: string;
+    icps?: string;
+    productGroup: string;
     manufacturerCountry: string;
     aggregationQuantity: number;
     expiration: number;
-    measurement: Measurement;
-    weight: Weight;
-    price: number;
-    companyId: HexString;
-}
-
-export type ProductList = Paginated<Product>;
-
-export type UpdateProduct = {
-    name?: string;
-    shortName?: string;
-    description?: string;
-    gtin?: Gtin;
-    icps?: string;
-    productType?: string;
-    aggregationQuantity?: number;
-    manufacturerCountry?: string;
-    expiration?: number;
     measurement?: Partial<Measurement>;
     weight?: Partial<Weight>;
     price?: number;
-    companyId?: HexString;
+    hsCode?: string;
 }
+
+export type ProductList = Paginated<Product>;
 
 
 

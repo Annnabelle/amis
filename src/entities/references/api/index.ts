@@ -1,3 +1,4 @@
+import type { GetDistrictReferencesQueryDto } from "@edem2000/amis.contracts/api/reference/requests";
 import type {
   GetDistrictReferencesResponseDto,
   GetReferenceByTypeResponseDto,
@@ -38,11 +39,11 @@ export const referencesApi = baseApi.injectEndpoints({
       keepUnusedDataFor: REFERENCES_CACHE_SECONDS,
     }),
 
-    getDistrictsByRegion: build.query<Reference[], string>({
-      query: (regionId) =>
+    getDistrictsByRegion: build.query<Reference[], GetDistrictReferencesQueryDto>({
+      query: (params) =>
         request(endpointAccessMap.referencesRead, {
           pathParams: { type: "districts" },
-          params: { regionId },
+          params,
         }),
       transformResponse: (
         response: SuccessOf<GetDistrictReferencesResponseDto>

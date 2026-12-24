@@ -1,14 +1,6 @@
 import type { Paginated } from 'shared/api';
 import type {AggregationReportExternalStatus, AggregationReportStatus, HexString} from "shared/types/dtos";
 
-export type CreateAggregationReport = {
-    documentDate: Date;
-    parentOrderId: string;
-    parentBatchId?: string;
-    childOrderId: string;
-    childBatchId?: string;
-}
-
 export type AggregationReport = {
     id: string;
     utilisationReportId: string | undefined;

@@ -14,7 +14,6 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useGetReferencesByTypeQuery } from "entities/references/api";
 import { getApiErrorMessage } from "shared/api";
-import { useParams } from "react-router-dom";
 import { endpointAccessMap } from 'shared/config/endpointAccessMap';
 import { RequiredDataAlert } from 'entities/access/ui';
 import { PackageType } from "shared/types/dtos";
@@ -56,8 +55,6 @@ type OrderFormProps = {
 const OrderForm = ({ onCreated }: OrderFormProps) => {
   const [form] = Form.useForm<OrderFormValues>();
   const { t, i18n } = useTranslation();
-  const { id } = useParams<{ id: string }>();
-  const orgId = id;
   // const generateOptions = [
   //   { value: "self", label: t("markingCodes.independently") },
   //   { value: "operator", label: t("markingCodes.byOperator") },
@@ -80,7 +77,6 @@ const OrderForm = ({ onCreated }: OrderFormProps) => {
     page: 1,
     limit: 10,
     sortOrder: "asc",
-    companyId: orgId,
   });
   const products = useMemo(() => productsPage?.items ?? [], [productsPage]);
   const [loadProductById, { data: rawProductById }] =

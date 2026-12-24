@@ -87,7 +87,6 @@ export const endpointAccessMap = {
   companiesRead: endpoint({ method: "GET", path: "/companies/:id", permission: Permissions.CompaniesRead, scope: EndpointScopes.Global }),
   companiesUpdate: endpoint({ method: "PATCH", path: "/companies/:id", permission: Permissions.CompaniesUpdate, scope: EndpointScopes.Global }),
   companiesDelete: endpoint({ method: "DELETE", path: "/companies/:id", permission: Permissions.CompaniesDelete, scope: EndpointScopes.Global }),
-  companiesValidateXTrace: endpoint({ method: "GET", path: "/companies/x-trace/validate", permission: Permissions.CompaniesValidateXTraceToken, scope: EndpointScopes.Global }),
   integrationsXTraceValidate: endpoint({ method: "GET", path: "/integrations/x-trace/validate", permission: Permissions.CompanyXTraceIntegrationsValidateToken, scope: EndpointScopes.Company }),
   integrationsXTraceRead: endpoint({ method: "GET", path: "/integrations/x-trace", permission: Permissions.CompanyXTraceIntegrationsRead, scope: EndpointScopes.Company }),
   integrationsXTraceCreate: endpoint({ method: "POST", path: "/integrations/x-trace", permission: Permissions.CompanyXTraceIntegrationsCreate, scope: EndpointScopes.Company }),

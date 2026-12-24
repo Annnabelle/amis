@@ -1,5 +1,6 @@
 import type {
   CompleteDeliveryRouteLoadingDto,
+  CreateDeliveryRouteDto,
   GetDeliveryRoutesDto,
 } from "@edem2000/amis.contracts/api/delivery-routes/requests";
 import type {
@@ -7,7 +8,6 @@ import type {
   GetDeliveryRouteResponseDto,
   GetDeliveryRoutesResponseDto,
 } from "@edem2000/amis.contracts/api/delivery-routes/responses";
-import type { CreateDeliveryRouteRequestDto } from "entities/deliveryRoutes/dtos";
 import { mapDeliveryRouteDtoToEntity } from "entities/deliveryRoutes/mappers";
 import type { DeliveryRoute } from "entities/deliveryRoutes/types";
 import {
@@ -49,7 +49,7 @@ export const deliveryRoutesApi = baseApi.injectEndpoints({
       ],
     }),
 
-    createDeliveryRoute: build.mutation<DeliveryRoute, CreateDeliveryRouteRequestDto>({
+    createDeliveryRoute: build.mutation<DeliveryRoute, CreateDeliveryRouteDto>({
       query: (data) => request(endpointAccessMap.deliveryRoutesCreate, { data }),
       transformResponse: (response: SuccessOf<CreateDeliveryRouteResponseDto>) =>
         mapDeliveryRouteDtoToEntity(response.deliveryRoute),

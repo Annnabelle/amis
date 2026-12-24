@@ -1,7 +1,9 @@
 import type {
+  CreateProductDto,
   DeleteProductDto,
   GetProductDto,
   GetProductsDto,
+  SearchProductsDto,
   UpdateProductDto,
 } from "@edem2000/amis.contracts/api/products/requests";
 import type {
@@ -14,7 +16,6 @@ import {
   mapProductPackageDtoToEntity,
 } from "entities/products/mappers";
 import type {
-  CreateProduct,
   Product,
   ProductList,
   ProductPackage,
@@ -31,14 +32,6 @@ import { endpointAccessMap } from "shared/config/endpointAccessMap";
 
 const listTag = [{ type: ApiTags.Product, id: LIST_TAG_ID }];
 
-type SearchProductsParams = {
-  query: string;
-  page?: number;
-  limit?: number;
-  sortOrder?: "asc" | "desc";
-  companyId?: string;
-};
-
 export const productsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getProducts: build.query<ProductList, GetProductsDto>({
@@ -47,10 +40,10 @@ export const productsApi = baseApi.injectEndpoints({
       providesTags: listTag,
     }),
 
-    searchProducts: build.query<ProductList, SearchProductsParams>({
-      query: ({ query, page = 1, limit = 10, sortOrder = "asc", companyId }) =>
+    searchProducts: build.query<ProductList, SearchProductsDto>({
+      query: ({ query, page = 1, limit = 10, sortOrder = "asc" }) =>
         request(endpointAccessMap.productsSearch, {
-          params: { query, page, limit, sortOrder, companyId },
+          params: { query, page, limit, sortOrder },
         }),
       transformResponse: toPaginated(mapProductDtoToEntity),
       /** Поиск показывает те же записи, что список: мутация устаревает и его. */
@@ -75,7 +68,7 @@ export const productsApi = baseApi.injectEndpoints({
       ) => response.packages.map(mapProductPackageDtoToEntity),
     }),
 
-    createProduct: build.mutation<Product, CreateProduct>({
+    createProduct: build.mutation<Product, CreateProductDto>({
       query: (data) => request(endpointAccessMap.productsCreate, { data }),
       transformResponse: (response: SuccessOf<CreateProductResponseDto>) =>
         mapProductDtoToEntity(response.product),

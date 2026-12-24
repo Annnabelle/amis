@@ -1,6 +1,6 @@
 import type { CompanyResponseDto } from '@edem2000/amis.contracts/api/common/responses';
-import type { UpdateCompanyRequestDto } from 'entities/organization/dtos';
-import {type Company, UpdateCompany} from "entities/organization/types";
+import type { UpdateCompanyDto } from '@edem2000/amis.contracts/api/companies/requests';
+import type { Company, CompanyFormValues } from "entities/organization/types";
 
 export const mapOrganizationDtoToEntity = (dto: CompanyResponseDto): Company => ({
   id: dto.id,
@@ -17,6 +17,8 @@ export const mapOrganizationDtoToEntity = (dto: CompanyResponseDto): Company => 
     accountant: dto.responsibleEmployees.accountant
   },
   address: {
+    regionId: dto.address.regionId,
+    districtId: dto.address.districtId,
     region: dto.address.region,
     district: dto.address.district,
     address: dto.address.address
@@ -40,66 +42,39 @@ export const mapOrganizationDtoToEntity = (dto: CompanyResponseDto): Company => 
   isTest: dto.isTest
 });
 
-export const mapUpdateCompanyResponseToUpdateEntity = (
-    dto: UpdateCompany
-): UpdateCompanyRequestDto => {
-  const result: UpdateCompanyRequestDto = {};
+/**
+ * Форма компании в запрос правки. Директор уходит в responsibleEmployees;
+ * адрес — только когда у него есть regionId и districtId, иначе контракт
+ * отклоняет вложенный объект целиком и правка не сохраняется вовсе.
+ */
+export const mapCompanyFormToUpdateDto = (
+    values: CompanyFormValues
+): UpdateCompanyDto => {
+  const director = values.director?.trim();
+  const [last, first, middle] = director ? director.split(/\s+/) : [];
+  const address = values.address;
 
-  // Поля, которые почти всегда приходят
-  if (dto.displayName !== undefined) result.displayName = dto.displayName;
-  if (dto.tin !== undefined)         result.tin         = dto.tin;
-  if (dto.director !== undefined)    result.director    = dto.director;
-  if (dto.status !== undefined)      result.status      = dto.status;
-
-  if (dto.companyType !== undefined) {
-    result.companyType = dto.companyType;
-  }
-
-  // productGroup — предполагаем, что берём первый элемент, если массив
-  if (dto.productGroup) {
-    result.productGroup = dto.productGroup;
-  }
-
-  // Вложенные объекты — только если они существуют
-  if (dto.address) {
-    result.address = {
-      region:  dto.address.region  ?? "",
-      district: dto.address.district ?? "",
-      address:  dto.address.address  ?? "",
-    };
-  }
-
-  if (dto.bankDetails) {
-    result.bankDetails = {
-      bankName: dto.bankDetails.bankName ?? "",
-      ccea:     dto.bankDetails.ccea     ?? "",
-      account:  dto.bankDetails.account  ?? "",
-      mfo:      dto.bankDetails.mfo      ?? "",
-    };
-  }
-
-  if (dto.contacts) {
-    result.contacts = {
-      phone:  dto.contacts.phone  ?? "",
-      email:  dto.contacts.email  ?? "",
-      url:    dto.contacts.url    ?? "",
-      person: dto.contacts.person ?? "",
-    };
-  }
-
-  if (dto.accessCodes) {
-    result.accessCodes = {
-      gcpCode: dto.accessCodes.gcpCode ?? "",
-      xTrace:
-          {
-            id:         dto.accessCodes.xTrace.id,
-            token:      dto.accessCodes.xTrace.token,
-            expireDate: (new Date(dto.accessCodes.xTrace.expireDate)).toISOString(),
-          }
-    };
-  }
-
-  return result;
+  return {
+    displayName: values.displayName,
+    tin: values.tin,
+    legalName: values.legalName,
+    responsibleEmployees: director
+        ? { director: { name: { first: first ?? '', last: last ?? '', middle: middle ?? '' } } }
+        : undefined,
+    address:
+        address?.regionId && address.districtId
+            ? {
+              regionId: address.regionId,
+              districtId: address.districtId,
+              region: address.region,
+              district: address.district,
+              address: address.address ?? '',
+            }
+            : undefined,
+    bankDetails: values.bankDetails,
+    contacts: values.contacts,
+    status: values.status,
+  };
 };
 
 export const mapCreateOrganizationDtoToEntity = (dto: CompanyResponseDto): Company => ({

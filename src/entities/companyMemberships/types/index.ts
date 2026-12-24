@@ -9,6 +9,10 @@ export {
   CompanyRole,
 }
 
+import type {
+  GetCompanyMembershipsDto,
+  SearchCompanyMembershipsDto,
+} from '@edem2000/amis.contracts/api/company-memberships/requests';
 import type { UserStatus } from "shared/types/dtos";
 
 
@@ -25,21 +29,13 @@ export type CompanyMembership = {
   updatedAt?: string;
 };
 
-export type CompanyMembershipListQuery = {
+/** Компания уходит заголовком x-company-id, остальное — контрактный query. */
+export type CompanyMembershipListQuery = GetCompanyMembershipsDto & {
   companyId: string;
-  page: number;
-  limit: number;
-  state?: CompanyMembershipState;
-  role?: CompanyRole;
 };
 
-export type SearchCompanyMembershipsQuery = {
+export type SearchCompanyMembershipsQuery = SearchCompanyMembershipsDto & {
   companyId: string;
-  query: string;
-  page?: number;
-  limit?: number;
-  state?: CompanyMembershipState;
-  role?: CompanyRole;
 };
 
 export type CompanyMembershipList = Paginated<CompanyMembership>;

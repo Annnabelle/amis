@@ -1,9 +1,7 @@
+import type { StartCompanyImportDto } from "@edem2000/amis.contracts/api/company-import/requests";
 import type { CompanyImportResponseDto } from "@edem2000/amis.contracts/api/company-import/responses";
 import { mapCompanyImportDtoToEntity } from "entities/companyImport/mappers";
-import type {
-  CompanyImport,
-  CompanyImportStage,
-} from "entities/companyImport/types";
+import type { CompanyImport } from "entities/companyImport/types";
 import { ApiTags, baseApi, request, type SuccessOf } from "shared/api";
 import { endpointAccessMap } from "shared/config/endpointAccessMap";
 
@@ -20,10 +18,7 @@ export const companyImportApi = baseApi.injectEndpoints({
       providesTags: [{ type: ApiTags.CompanyImport, id: "CURRENT" }],
     }),
 
-    startCompanyImport: build.mutation<
-      CompanyImport,
-      { stages?: CompanyImportStage[] }
-    >({
+    startCompanyImport: build.mutation<CompanyImport, StartCompanyImportDto>({
       query: ({ stages }) =>
         request(endpointAccessMap.companyImportStart, {
           data: stages?.length ? { stages } : {},

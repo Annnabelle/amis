@@ -189,7 +189,7 @@ const SalesOrdersCreate = () => {
 
     // true — отдать значение из кеша, если район этого региона уже запрашивали.
     const districts = regionId
-      ? await loadDistricts(regionId, true).unwrap()
+      ? await loadDistricts({ regionId }, true).unwrap()
       : [];
     const districtId = resolveReferenceValue(districts, company.address.district);
 
@@ -209,7 +209,7 @@ const SalesOrdersCreate = () => {
     }
 
     try {
-      return await loadDistricts(regionId, true).unwrap();
+      return await loadDistricts({ regionId }, true).unwrap();
     } finally {
       if (owner) {
         setDistrictsLoadingByOwner((prev) => ({ ...prev, [owner]: false }));

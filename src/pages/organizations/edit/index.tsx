@@ -8,7 +8,8 @@ import {
     useUpdateCompanyMutation,
 } from "entities/organization/api";
 import { getApiErrorMessage } from "shared/api";
-import type { UpdateCompanyDto } from '@edem2000/amis.contracts/api/companies/requests';
+import { mapCompanyFormToUpdateDto } from 'entities/organization/mappers';
+import type { CompanyFormValues } from 'entities/organization/types';
 import MainLayout from "widgets/appShell";
 import Heading from "shared/ui/mainHeading";
 import CustomButton from "shared/ui/button";
@@ -27,7 +28,7 @@ const OrganizationsEdit = () => {
         { skip: !id }
     );
     const [updateCompany] = useUpdateCompanyMutation();
-    const [form] = Form.useForm()
+    const [form] = Form.useForm<CompanyFormValues>()
     // const productGroupReferences = useAppSelector(
     //     (state) => state.references.references.productGroup
     // ) ?? [];
@@ -50,6 +51,10 @@ const OrganizationsEdit = () => {
                     : undefined,
 
                 address: {
+                    // Идентификаторы региона и района контракт требует в
+                    // запросе, а формой не правятся — переносятся как есть.
+                    regionId: organizationById.address?.regionId,
+                    districtId: organizationById.address?.districtId,
                     region: organizationById.address?.region,
                     district: organizationById.address?.district,
                     address: organizationById.address?.address,
@@ -70,7 +75,6 @@ const OrganizationsEdit = () => {
                 },
 
                 status: organizationById.status,
-                isTest: organizationById.isTest,
             })
         }
     }, [organizationById, form])
@@ -84,12 +88,12 @@ const OrganizationsEdit = () => {
         : "";
 
 
-    const handleUpdateOrganization = async (values: UpdateCompanyDto) => {
+    const handleUpdateOrganization = async (values: CompanyFormValues) => {
         if (!id) return;
 
         try {
             // Карточка перечитается сама: мутация инвалидирует тег компании.
-            await updateCompany({ id, data: values }).unwrap();
+            await updateCompany({ id, data: mapCompanyFormToUpdateDto(values) }).unwrap();
             notify.success(t('organizations.messages.success.updateUser'));
         } catch (err) {
             notify.error(

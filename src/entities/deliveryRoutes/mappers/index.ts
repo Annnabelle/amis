@@ -1,7 +1,7 @@
 import type { Dayjs } from "dayjs";
 import type { DeliveryRouteResponseDto } from '@edem2000/amis.contracts/api/common/responses';
 import type { CreateDeliveryRouteResponseDto } from '@edem2000/amis.contracts/api/delivery-routes/responses';
-import type { CreateDeliveryRouteRequestDto } from 'entities/deliveryRoutes/dtos';
+import type { CreateDeliveryRouteDto } from '@edem2000/amis.contracts/api/delivery-routes/requests';
 import type { ErrorDto } from "shared/types/dtos";
 import type { DeliveryRoute } from "entities/deliveryRoutes/types";
 
@@ -129,37 +129,48 @@ export type DeliveryRouteFormValues = {
   salesOrderIds?: string[];
 };
 
+export class DeliveryRouteContractError extends Error {}
+
+/**
+ * Форма рейса в запрос создания. Машина и экипаж в контракте обязательны
+ * целиком, поэтому незаполненный состав — отказ до запроса, а не 400 с
+ * сервера. Компанию несёт заголовок x-company-id.
+ */
 export const mapDeliveryRouteFormToCreateDto = (
-  values: DeliveryRouteFormValues,
-  companyId: string
-): CreateDeliveryRouteRequestDto => {
+  values: DeliveryRouteFormValues
+): CreateDeliveryRouteDto => {
   const routeDate = toDateString(values.schedule?.routeDate);
+  const vehicleId = values.vehicle?.vehicleId;
+  const vehicleName = values.vehicle?.name?.trim();
+  const plateNumber = values.vehicle?.plateNumber?.trim();
+  const driverId = values.crew?.driverId;
   const driverName = values.crew?.driverName?.trim();
+  const agentId = values.crew?.agentId;
   const agentName = values.crew?.agentName?.trim();
-  const hasCrew =
-    Boolean(values.crew?.driverId) ||
-    Boolean(values.crew?.agentId) ||
-    Boolean(driverName) ||
-    Boolean(agentName);
+
+  if (!vehicleId || !vehicleName || !plateNumber) {
+    throw new DeliveryRouteContractError("vehicle");
+  }
+
+  if (!driverId || !driverName || !agentId || !agentName) {
+    throw new DeliveryRouteContractError("crew");
+  }
 
   return {
-    companyId,
     schedule: {
       routeDate: routeDate ?? new Date().toISOString(),
     },
     vehicle: {
-      vehicleId: values.vehicle?.vehicleId,
-      name: values.vehicle?.name?.trim() ?? "",
-      plateNumber: values.vehicle?.plateNumber?.trim() || undefined,
+      vehicleId,
+      name: vehicleName,
+      plateNumber,
     },
-    crew: hasCrew
-      ? {
-          driverId: values.crew?.driverId,
-          driverName: driverName || undefined,
-          agentId: values.crew?.agentId,
-          agentName: agentName || undefined,
-        }
-      : undefined,
+    crew: {
+      driverId,
+      driverName,
+      agentId,
+      agentName,
+    },
     comment: values.comment?.trim() || undefined,
     salesOrders: values.salesOrderIds?.length
       ? values.salesOrderIds.map((id) => ({ salesOrderId: id }))

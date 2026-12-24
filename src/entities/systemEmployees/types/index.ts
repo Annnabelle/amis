@@ -49,14 +49,4 @@ export type SystemEmployeeAccess = {
   updatedAt?: string;
 };
 
-export type SystemEmployeeListQuery = {
-  page: number;
-  limit: number;
-  sortBy?: "createdAt" | "updatedAt" | "firstName" | "lastName" | "email";
-  sortOrder?: "asc" | "desc";
-  state?: UserSystemAccessState;
-  role?: SystemRole;
-  query?: string;
-};
-
 export type SystemEmployeeList = Paginated<SystemEmployee>;

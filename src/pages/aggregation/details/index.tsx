@@ -15,7 +15,7 @@ import AgregationReport from "./reports";
 import ComponentTable from "shared/ui/table";
 import {UnitsColumns} from "entities/aggregation/ui/tableData/agregationReport";
 import type { UnitCodeType} from "entities/aggregation/ui/tableData/agregationReport/types";
-import type {ExportAggregationReportParams} from "entities/export/types";
+import type {ExportAggregationReportParamsDto} from "@edem2000/amis.contracts/api/reports/requests";
 import {downloadAggregationReport} from "entities/export/lib/downloadAggregationReport";
 import ExportDropdownButton from "shared/ui/exportDropdown";
 import {getBackendErrorMessage} from "shared/lib/getBackendErrorMessage";
@@ -30,7 +30,7 @@ import "./styles.sass";
 
 type ExportLoadingState = {
     type: "group" | "unit";
-    format: ExportAggregationReportParams["format"];
+    format: ExportAggregationReportParamsDto["format"];
 } | null;
 
 type CodeGroup = {
@@ -109,11 +109,11 @@ const AggregationReportPage: React.FC = () => {
 
     const handleExport = async (
         type: "group" | "unit",
-        format: ExportAggregationReportParams["format"]
+        format: ExportAggregationReportParamsDto["format"]
     ) => {
         if (!id || !aggregation?.productionOrderNumber) return;
 
-        const params: ExportAggregationReportParams = {
+        const params: ExportAggregationReportParamsDto = {
             format,
             ext: "csv",
             type,

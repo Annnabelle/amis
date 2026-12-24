@@ -999,7 +999,8 @@ const ru = {
       companyRequired: "Компания обязательна",
       routeDateRequired: "Дата рейса обязательна",
       salesOrdersRequired: "Выберите хотя бы одну сделку",
-      plateNumberInvalid: "Номер машины должен быть в формате: 00 A 000 AA или 00 000 AAA"
+      plateNumberInvalid: "Номер машины должен быть в формате: 00 A 000 AA или 00 000 AAA",
+      crewRequired: "Укажите машину, водителя и агента рейса"
     },
     messages: {
       success: {
@@ -1206,6 +1207,7 @@ const ru = {
       created: "Создан",
       in_review: "На проверке",
       approved: "Утвержден",
+      send_failed: "Ошибка отправки",
       sent: "Отправлен",
       pending: "В ожидании",
       completed: "Завершен",

@@ -1,4 +1,4 @@
-import type { ExportAggregationReportParams } from "entities/export/types";
+import type { ExportAggregationReportParamsDto } from "@edem2000/amis.contracts/api/reports/requests";
 import { getFileNameFromDisposition } from 'shared/lib/utils';
 import axiosInstance from "shared/lib/axiosInstance";
 import { BASE_URL } from "shared/lib/consts";
@@ -10,7 +10,7 @@ import { BASE_URL } from "shared/lib/consts";
  */
 export const downloadAggregationReport = async (
   aggregationId: string,
-  params: ExportAggregationReportParams
+  params: ExportAggregationReportParamsDto
 ): Promise<void> => {
   const response = await axiosInstance.get(
     `${BASE_URL}/reports/aggregation/${aggregationId}/export`,

@@ -4,7 +4,7 @@ import type { FormInstance } from "antd";
 
 import { RequiredDataAlert } from "entities/access/ui";
 import type { Reference } from "entities/references/types";
-import type { CreateProduct } from "entities/products/types";
+import type { ProductFormValues } from "entities/products/types";
 import { endpointAccessMap } from "shared/config/endpointAccessMap";
 import CustomButton from "shared/ui/button";
 import FormComponent from "shared/ui/formComponent";
@@ -19,10 +19,10 @@ import {
 } from "shared/ui/form";
 
 type ProductCreateModalProps = {
-  form: FormInstance<CreateProduct>;
+  form: FormInstance<ProductFormValues>;
   open: boolean;
   onClose: () => void;
-  onSubmit: (values: CreateProduct) => void;
+  onSubmit: (values: ProductFormValues) => void;
   isCreating: boolean;
   productGroups: Reference[];
   countries: Reference[];

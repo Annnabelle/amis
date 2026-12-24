@@ -7,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { useCan } from "entities/access/lib";
 import { getApiErrorMessage } from "shared/api";
 import { useGetLeadsQuery, useUpdateLeadStatusMutation } from "entities/leads/api";
-import { LeadStatuses, type LeadListQuery, type LeadStatus } from "entities/leads/types";
+import type { GetLeadsDto } from "@edem2000/amis.contracts/api/leads/requests";
+import { LeadStatuses, type LeadStatus } from "entities/leads/types";
 import { LeadsTableColumns } from "entities/leads/ui/tableData/leads";
 import type { LeadTableDataType } from "entities/leads/ui/tableData/leads/types";
 import { endpointAccessMap } from "shared/config/endpointAccessMap";
@@ -41,7 +42,7 @@ const Leads = () => {
   const [pendingStatusChange, setPendingStatusChange] =
     useState<PendingStatusChange | null>(null);
   const [isStatusSaving, setIsStatusSaving] = useState(false);
-  const [query, setQuery] = useState<LeadListQuery>({
+  const [query, setQuery] = useState<GetLeadsDto>({
     page: 1,
     limit: 10,
     sortOrder: "desc",

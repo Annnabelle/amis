@@ -1,4 +1,8 @@
 import type {
+  GetLifecycleEventsDto,
+  GetLifecycleSummaryDto,
+} from "@edem2000/amis.contracts/api/lifecycle/requests";
+import type {
   GetLifecycleEventsResponseDto,
   GetLifecycleSummaryResponseDto,
 } from "@edem2000/amis.contracts/api/lifecycle/responses";
@@ -7,11 +11,7 @@ import {
   mapLifecycleEventDtoToEntity,
   mapLifecycleSummaryDtoToEntity,
 } from "entities/lifecycle/mappers";
-import type {
-  LifecycleEvent,
-  LifecycleFeedFilters,
-  LifecycleSummary,
-} from "entities/lifecycle/types";
+import type { LifecycleEvent, LifecycleSummary } from "entities/lifecycle/types";
 import { baseApi, request, type SuccessOf } from "shared/api";
 import { endpointAccessMap } from "shared/config/endpointAccessMap";
 import type { CompanyScopeOption } from "shared/lib/requestScope";
@@ -19,14 +19,12 @@ import type { CompanyScopeOption } from "shared/lib/requestScope";
 export const LIFECYCLE_DEFAULT_LIMIT = 10;
 export const LIFECYCLE_MAX_LIMIT = 100;
 
-export type LifecycleSummaryArgs = {
-  targetId: string;
+export type LifecycleSummaryArgs = GetLifecycleSummaryDto & {
   companyScope?: CompanyScopeOption;
 };
 
-export type LifecycleFeedArgs = LifecycleFeedFilters & {
-  targetId: string;
-  limit?: number;
+/** Страница и её граница приходят из pageParam, остальное — query запроса. */
+export type LifecycleFeedArgs = Omit<GetLifecycleEventsDto, "page" | "asOf"> & {
   companyScope?: CompanyScopeOption;
 };
 

@@ -1,10 +1,7 @@
 import type { Paginated } from 'shared/api';
 import type {
-  AccessCodesDto,
-  AddressDto,
   BankDetailsDto,
   CompanyStatus,
-  CompanyType,
   ContactsDto,
   MultiLanguage
 } from "shared/types/dtos";
@@ -21,6 +18,8 @@ export type Company = {
     accountant?: Employee;
   };
   address: {
+    regionId?: string;
+    districtId?: string;
     region?: string;
     district?: string;
     address?: string;
@@ -44,32 +43,27 @@ export type Company = {
   isTest: boolean;
 };
 
-export type CreateCompany = {
-  companyType: CompanyType;
-  displayName: string;
-  productGroup: string;
-  tin: string;
-  legalName: string;
-  director: string;
-  address: AddressDto;
-  bankDetails: BankDetailsDto;
-  contacts: ContactsDto;
-  accessCodes: AccessCodesDto;
-  businessPlaceId: number
-}
-
-export class UpdateCompany {
-  companyType?: CompanyType;
+/**
+ * Значения формы компании. Директор в форме — одна строка ФИО, в запросе это
+ * responsibleEmployees.director; address сохраняется только с regionId и
+ * districtId — без них контракт его не принимает.
+ */
+export type CompanyFormValues = {
   displayName?: string;
-  productGroup?: string;
   tin?: string;
+  legalName?: string;
   director?: string;
-  address?: AddressDto;
+  address?: {
+    regionId?: string;
+    districtId?: string;
+    region?: string;
+    district?: string;
+    address?: string;
+  };
   bankDetails?: BankDetailsDto;
   contacts?: ContactsDto;
-  accessCodes?: AccessCodesDto;
   status?: CompanyStatus;
-}
+};
 
 export type CompanyList = Paginated<Company>;
 

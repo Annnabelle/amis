@@ -6,7 +6,6 @@ import { Permission as PermissionContract } from '@edem2000/amis.contracts';
  */
 export const Permissions = {
   ...PermissionContract,
-  CompaniesValidateXTraceToken: "companies.validate-xtrace-token",
 } as const;
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];

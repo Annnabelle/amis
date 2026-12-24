@@ -999,7 +999,8 @@ const uz = {
       companyRequired: "Kompaniya majburiy",
       routeDateRequired: "Reys sanasi majburiy",
       salesOrdersRequired: "Iltimos, kamida bitta sotuv buyurtmasini tanlang",
-      plateNumberInvalid: "Mashina raqami formatda bo'lishi kerak: 00 A 000 AA yoki 00 000 AAA"
+      plateNumberInvalid: "Mashina raqami formatda bo'lishi kerak: 00 A 000 AA yoki 00 000 AAA",
+      crewRequired: "Reysning mashinasi, haydovchisi va agentini to'ldiring"
     },
     messages: {
       success: {
@@ -1206,6 +1207,7 @@ const uz = {
       created: "Yaratilgan",
       in_review: "Tekshiruvda",
       approved: "Tasdiqlangan",
+      send_failed: "Yuborishda xatolik",
       sent: "Yuborilgan",
       pending: "Kutilmoqda",
       completed: "Yakunlangan",

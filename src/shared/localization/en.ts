@@ -999,7 +999,8 @@ const en = {
       companyRequired: "Company is required",
       routeDateRequired: "Route date is required",
       salesOrdersRequired: "Please select at least one sales order",
-      plateNumberInvalid: "Plate number must be in format: 00 A 000 AA or 00 000 AAA"
+      plateNumberInvalid: "Plate number must be in format: 00 A 000 AA or 00 000 AAA",
+      crewRequired: "Fill in the vehicle, driver and agent of the route"
     },
     messages: {
       success: {
@@ -1206,6 +1207,7 @@ const en = {
       created: "Created",
       in_review: "In review",
       approved: "Approved",
+      send_failed: "Sending failed",
       sent: "Sent",
       pending: "Pending",
       completed: "Completed",
