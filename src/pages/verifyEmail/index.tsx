@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { routes } from "shared/config/routes";
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVerifyEmailMutation } from 'entities/users/api';
 import { getApiErrorMessage } from 'shared/api';
+import { useUrlToken } from 'shared/lib/useUrlToken';
 import AuthShell from 'pages/auth/authShell';
 import CustomButton from 'shared/ui/button';
 
@@ -12,8 +13,7 @@ type Status = 'loading' | 'success' | 'error' | 'missing-token';
 const VerifyEmailPage = () => {
   const { t } = useTranslation();
   const [verifyEmail] = useVerifyEmailMutation();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token') ?? '';
+  const token = useUrlToken();
   const [status, setStatus] = useState<Status>(token ? 'loading' : 'missing-token');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const requestedRef = useRef(false);

@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Наружу уходит только origin, без пути и параметров: в адресах страниц
+      активации и сброса пароля стоят одноразовые токены. В свежих браузерах
+      это умолчание, здесь — явно, ради старых.
+    -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>AMIS</title>
     <!--
       Обычный скрипт, не модуль: он выполняется до модулей приложения, поэтому
