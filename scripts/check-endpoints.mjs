@@ -45,6 +45,149 @@ const unwrapExpression = (expression) => {
   return current;
 };
 
+/** Имена типов, упомянутые в типе аргумента эндпоинта. */
+const collectTypeNames = (typeNode) => {
+  const names = [];
+
+  const visit = (node) => {
+    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+      names.push(node.typeName.text);
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  if (typeNode) visit(typeNode);
+
+  return names;
+};
+
+const CONTRACTS_PACKAGE = '@edem2000/amis.contracts';
+
+/** Слои с алиасами из vite.config.ts: по ним модуль находится на диске. */
+const layerPrefixes = ['app', 'shared', 'entities', 'features', 'widgets', 'pages'];
+
+const resolveLayerModule = (specifier) => {
+  const layer = specifier.split('/')[0];
+  if (!layerPrefixes.includes(layer)) return null;
+
+  const base = path.join(sourceRoot, ...specifier.split('/'));
+
+  for (const candidate of [base + '.ts', base + '.tsx', path.join(base, 'index.ts')]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+
+  return null;
+};
+
+/**
+ * Имена типов, пришедшие из пакета контрактов, и имена, объявленные локально.
+ * `dtos/` — санкционированная площадка для формы, которой в пакете ещё нет:
+ * её держит check-contract-blockers, и второй раз о ней говорить незачем.
+ */
+const typeOriginsCache = new Map();
+
+const readTypeOrigins = (sourceFile) => {
+  const contractual = new Set();
+  const staged = new Set();
+  const local = new Set();
+  const declarations = new Map();
+  const importedFrom = new Map();
+
+  const visit = (node) => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      const specifier = node.moduleSpecifier.text;
+      const bindings = node.importClause?.namedBindings;
+      const target = specifier.startsWith(CONTRACTS_PACKAGE)
+        ? contractual
+        : /(^|\/)dtos(\/|$)/.test(specifier)
+          ? staged
+          : local;
+
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const element of bindings.elements) {
+          target.add(element.name.text);
+          importedFrom.set(element.name.text, specifier);
+        }
+      }
+    }
+
+    if (
+      (ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node)) &&
+      ts.isIdentifier(node.name)
+    ) {
+      local.add(node.name.text);
+      declarations.set(node.name.text, node);
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+
+  /**
+   * Алиас в том же файле над контрактным типом — тоже контракт: так к форме
+   * запроса добавляют path-параметр или контур компании.
+   */
+  for (const [name, declaration] of declarations) {
+    const referenced = collectTypeNames(
+      ts.isTypeAliasDeclaration(declaration) ? declaration.type : declaration
+    );
+
+    if (referenced.some((reference) => contractual.has(reference))) {
+      contractual.add(name);
+    }
+
+    if (referenced.some((reference) => staged.has(reference))) {
+      staged.add(name);
+    }
+  }
+
+  return { contractual, staged, local, declarations, importedFrom };
+};
+
+const getTypeOrigins = (filePath) => {
+  const cached = typeOriginsCache.get(filePath);
+  if (cached) return cached;
+
+  const origins = readTypeOrigins(readSourceFile(filePath));
+  typeOriginsCache.set(filePath, origins);
+
+  return origins;
+};
+
+/**
+ * Имя типа ведёт к контракту, если оно пришло из пакета или если к нему ведёт
+ * его объявление в другом файле: так форма запроса остаётся контрактной, даже
+ * когда рядом с ней лежит path-параметр или контур компании.
+ */
+const isContractualType = (filePath, name, visited = new Set()) => {
+  const key = filePath + '#' + name;
+  if (visited.has(key)) return false;
+  visited.add(key);
+
+  const origins = getTypeOrigins(filePath);
+  if (origins.contractual.has(name) || origins.staged.has(name)) return true;
+  if (!origins.local.has(name)) return false;
+
+  const declaration = origins.declarations.get(name);
+
+  if (declaration) {
+    const referenced = collectTypeNames(
+      ts.isTypeAliasDeclaration(declaration) ? declaration.type : declaration
+    );
+
+    if (referenced.some((reference) => isContractualType(filePath, reference, visited))) {
+      return true;
+    }
+  }
+
+  const source = origins.importedFrom.get(name);
+  const resolved = source ? resolveLayerModule(source) : null;
+
+  return resolved ? isContractualType(resolved, name, visited) : false;
+};
+
 const readEndpointDefinitions = () => {
   const sourceFile = readSourceFile(endpointMapPath);
   let mapInitializer = null;
@@ -218,7 +361,36 @@ const inspectQueryBuilder = (node, sourceFile) => {
     invalidKeys: [],
     hasRequestCall: false,
     literalUrl: false,
+    /** Аргумент эндпоинта уходит в data/params как есть. */
+    forwardsArgument: false,
+    /** ...и при этом приведён к контрактному типу. */
+    assertedTypeNames: [],
   };
+
+  /**
+   * Имена, которыми в стрелке назван сам аргумент: он сам, его rest-остаток
+   * при деструктуризации — всё, что уезжает в запрос целиком.
+   */
+  const argumentNames = new Set();
+  const collectArgumentNames = (parameter) => {
+    if (!parameter) return;
+
+    if (ts.isIdentifier(parameter.name)) {
+      argumentNames.add(parameter.name.text);
+      return;
+    }
+
+    if (ts.isObjectBindingPattern(parameter.name)) {
+      for (const element of parameter.name.elements) {
+        if (ts.isIdentifier(element.name)) argumentNames.add(element.name.text);
+      }
+    }
+  };
+
+  const builder = unwrapExpression(node);
+  if (ts.isArrowFunction(builder) || ts.isFunctionExpression(builder)) {
+    collectArgumentNames(builder.parameters[0]);
+  }
 
   const walk = (current) => {
     if (
@@ -248,11 +420,48 @@ const inspectQueryBuilder = (node, sourceFile) => {
 
     if (ts.isObjectLiteralExpression(current)) {
       for (const property of current.properties) {
-        if (
-          ts.isPropertyAssignment(property) &&
-          getPropertyName(property, sourceFile) === 'url'
-        ) {
-          result.literalUrl = true;
+        if (!ts.isPropertyAssignment(property)) continue;
+
+        const name = getPropertyName(property, sourceFile);
+
+        if (name === 'url') result.literalUrl = true;
+        if (name !== 'data' && name !== 'params') continue;
+
+        const value = property.initializer;
+        const forwarded = unwrapExpression(value);
+        const usesArgument = (current) => {
+          if (ts.isIdentifier(current)) return argumentNames.has(current.text);
+          // Маппер сам объявляет форму запроса своим типом возврата.
+          if (ts.isCallExpression(current)) return false;
+
+          let found = false;
+          ts.forEachChild(current, (child) => {
+            if (!found) found = usesArgument(child);
+          });
+
+          return found;
+        };
+
+        if (usesArgument(forwarded)) {
+          result.forwardsArgument = true;
+
+          if (ts.isAsExpression(value) || ts.isSatisfiesExpression(value)) {
+            result.assertedTypeNames.push(...collectTypeNames(value.type));
+          }
+
+          if (ts.isObjectLiteralExpression(forwarded)) {
+            for (const member of forwarded.properties) {
+              if (
+                ts.isPropertyAssignment(member) &&
+                (ts.isAsExpression(member.initializer) ||
+                  ts.isSatisfiesExpression(member.initializer))
+              ) {
+                result.assertedTypeNames.push(
+                  ...collectTypeNames(member.initializer.type)
+                );
+              }
+            }
+          }
         }
       }
     }
@@ -275,6 +484,8 @@ for (const filePath of listSourceFiles(sourceRoot)) {
 
     return path.relative(projectRoot, filePath) + ':' + (position.line + 1);
   };
+
+  const typeOrigins = readTypeOrigins(sourceFile);
 
   const visit = (node) => {
     // An RTK Query endpoint must take its method and path from endpointAccessMap.
@@ -326,6 +537,33 @@ for (const filePath of listSourceFiles(sourceRoot)) {
               rtkEndpointIssues.push(
                 location + ' request(' + key + ') is not an endpointAccessMap entry'
               );
+            }
+
+            /**
+             * Аргумент, уходящий в data/params целиком, — это и есть форма
+             * запроса: её описывает пакет контрактов, а не фронт. Иначе
+             * лишнее поле доезжает до боя, где его встречает
+             * forbidNonWhitelisted.
+             */
+            if (inspected.forwardsArgument) {
+              const names = [
+                ...collectTypeNames(node.typeArguments?.[1]),
+                ...inspected.assertedTypeNames,
+              ];
+              const contractual = names.some((name) =>
+                isContractualType(filePath, name)
+              );
+
+              if (!contractual) {
+                const own = names.filter((name) => typeOrigins.local.has(name));
+
+                rtkEndpointIssues.push(
+                  location +
+                    ' argument goes into data/params as is, so its type must come from ' +
+                    CONTRACTS_PACKAGE +
+                    (own.length > 0 ? ' (local: ' + own.join(', ') + ')' : '')
+                );
+              }
             }
           }
         }
