@@ -27,12 +27,4 @@ export type Lead = {
   updatedAt: string;
 };
 
-export type LeadListQuery = {
-  page: number;
-  limit: number;
-  sortOrder?: "asc" | "desc";
-  sortBy?: LeadSortField;
-  status?: LeadStatus;
-};
-
 export type LeadList = Paginated<Lead>;

@@ -12,6 +12,7 @@ import {
 } from "entities/access/api";
 import { RoleScope, type RoleReference } from "entities/access/types";
 import { getApiErrorMessage } from "shared/api";
+import type { GetSystemEmployeesDto } from "@edem2000/amis.contracts/api/employees/requests";
 import {
   useCreateSystemEmployeeInvitationMutation,
   useDeleteSystemEmployeeMutation,
@@ -23,7 +24,6 @@ import {
   UserSystemAccessStates,
   type SystemRole,
   type SystemEmployee,
-  type SystemEmployeeListQuery,
 } from "entities/systemEmployees/types";
 import {
   SystemEmployeesTableColumns,
@@ -100,7 +100,7 @@ const SystemEmployees = () => {
   const systemRoleReferences = roleReferences as RoleReference<SystemRole>[];
   const [inviteForm] = Form.useForm<InviteForm>();
   const [rolesForm] = Form.useForm<RolesForm>();
-  const [query, setQuery] = useState<SystemEmployeeListQuery>({
+  const [query, setQuery] = useState<GetSystemEmployeesDto>({
     page: 1,
     limit: 10,
     sortOrder: "asc",

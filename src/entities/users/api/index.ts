@@ -5,6 +5,7 @@ import type {
   GetUserDto,
   GetUsersDto,
   ResetPasswordDto,
+  SearchUsersDto,
   SetPasswordDto,
   UpdateUserPreferencesDto,
   VerifyEmailDto,
@@ -60,13 +61,6 @@ import { endpointAccessMap } from "shared/config/endpointAccessMap";
 const listTag = [{ type: ApiTags.User, id: LIST_TAG_ID }];
 const currentUserTag = [{ type: ApiTags.User, id: "ME" }];
 
-type SearchUsersParams = {
-  query: string;
-  page?: number;
-  limit?: number;
-  sortOrder?: "asc" | "desc";
-};
-
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     login: build.mutation<AuthSession, LoginForm>({
@@ -101,7 +95,7 @@ export const usersApi = baseApi.injectEndpoints({
       providesTags: listTag,
     }),
 
-    searchUsers: build.query<UserList, SearchUsersParams>({
+    searchUsers: build.query<UserList, SearchUsersDto>({
       query: ({ query, page = 1, limit = 10, sortOrder = "asc" }) =>
         request(endpointAccessMap.usersSearch, {
           params: { query, page, limit, sortOrder },

@@ -17,7 +17,7 @@ import FormComponent from "shared/ui/formComponent";
 import {DatePicker, Form, Select} from "antd";
 import ModalWindow from "shared/ui/modalWindow";
 import dayjs, { type Dayjs } from "dayjs";
-import type {CreateAggregationReport} from "entities/aggregation/types";
+import type {CreateAggregationReportDto} from "@edem2000/amis.contracts/api/reports/requests";
 import {useGetMarkingCodeOrdersQuery} from "entities/markingCodes/api";
 import {useParams} from "react-router-dom";
 import { PackageType, type AggregationReportStatus } from "shared/types/dtos";
@@ -214,8 +214,8 @@ const Aggregations = () => {
         const [parentOrderId, parentBatchId] = values.parent.split('|');
         const [childOrderId, childBatchId] = values.child.split('|');
 
-        const payload: CreateAggregationReport = {
-            documentDate: values.documentDate.toDate(),
+        const payload: CreateAggregationReportDto = {
+            documentDate: values.documentDate.toISOString(),
             parentOrderId,
             parentBatchId,
             childOrderId,

@@ -8,12 +8,12 @@ export type {
   CompanyXTraceIntegrationStatus,
 };
 
+import type {
+  SaveCompanyFakturaUzIntegrationDto,
+  SaveCompanyXTraceIntegrationDto,
+  ValidateCompanyXTraceTokenDto,
+} from '@edem2000/amis.contracts/api/companies/requests';
 import type { HexString, MultiLanguage } from "shared/types/dtos";
-
-export type ValidateCompanyXTraceToken = {
-    tin: string;
-    token: string;
-};
 
 export type XTraceTokenValidation = {
     expireDate: string;
@@ -23,17 +23,14 @@ export type XTraceTokenValidation = {
     productGroups: string[];
 };
 
-export type ValidateCompanyXTraceIntegrationToken = {
+export type ValidateCompanyXTraceIntegrationToken = ValidateCompanyXTraceTokenDto & {
     companyId: HexString;
-    token: string;
 };
 
 export type XTraceIntegrationTokenValidation = XTraceTokenValidation;
 
-export type CreateCompanyXTraceIntegration = {
+export type CreateCompanyXTraceIntegration = SaveCompanyXTraceIntegrationDto & {
     companyId: HexString;
-    token: string;
-    businessPlaceId: number;
 };
 
 export type UpdateCompanyXTraceIntegration = CreateCompanyXTraceIntegration;
@@ -56,12 +53,8 @@ export type CompanyXTraceIntegration = {
     createdAt: string;
 };
 
-export type CreateCompanyFakturaUzIntegration = {
+export type CreateCompanyFakturaUzIntegration = SaveCompanyFakturaUzIntegrationDto & {
     companyId: HexString;
-    username: string;
-    password: string;
-    clientId: string;
-    clientSecret: string;
 };
 
 export type CompanyFakturaUzIntegration = {

@@ -3,7 +3,7 @@ import type {
   GetDeliveryTaskResponseDto,
   GetDeliveryTasksResponseDto,
 } from "@edem2000/amis.contracts/api/delivery-tasks/responses";
-import type { GetDeliveryTasksParams } from "entities/deliveryTasks/dtos";
+import type { GetDeliveryRouteDto } from "@edem2000/amis.contracts/api/delivery-routes/requests";
 import {
   mapDeliveryTaskDtoToEntity,
   mapDeliveryTasksDtoToEntities,
@@ -24,10 +24,10 @@ const toDeliveryTask = (response: SuccessOf<GetDeliveryTaskResponseDto>) =>
 export const deliveryTasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     /** Список задач висит на маршруте рейса, а не на самой задаче. */
-    getDeliveryTasks: build.query<DeliveryTask[], GetDeliveryTasksParams>({
-      query: ({ routeId }) =>
+    getDeliveryTasks: build.query<DeliveryTask[], GetDeliveryRouteDto>({
+      query: ({ id }) =>
         request(endpointAccessMap.deliveryRouteTasksList, {
-          pathParams: { id: routeId },
+          pathParams: { id },
         }),
       transformResponse: (response: SuccessOf<GetDeliveryTasksResponseDto>) =>
         mapDeliveryTasksDtoToEntities(response.data),

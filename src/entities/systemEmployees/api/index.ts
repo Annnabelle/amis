@@ -16,7 +16,6 @@ import type {
   SystemEmployee,
   SystemEmployeeAccess,
   SystemEmployeeList,
-  SystemEmployeeListQuery,
 } from "entities/systemEmployees/types";
 import {
   ApiTags,
@@ -32,11 +31,9 @@ const listTag = [{ type: ApiTags.SystemEmployee, id: LIST_TAG_ID }];
 
 export const systemEmployeesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getSystemEmployees: build.query<SystemEmployeeList, SystemEmployeeListQuery>({
+    getSystemEmployees: build.query<SystemEmployeeList, GetSystemEmployeesDto>({
       query: (params) =>
-        request(endpointAccessMap.systemEmployeesList, {
-          params: params as GetSystemEmployeesDto,
-        }),
+        request(endpointAccessMap.systemEmployeesList, { params }),
       transformResponse: toPaginated(mapSystemEmployeeDtoToEntity),
       providesTags: listTag,
     }),

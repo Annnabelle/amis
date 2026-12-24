@@ -88,6 +88,7 @@ const invoiceStatusVariants: Record<InvoiceStatus, StatusBadgeVariant> = {
   created: 'success',
   in_review: 'warning',
   approved: 'success',
+  send_failed: 'danger',
   sent: 'info',
   pending: 'warning',
   completed: 'success',

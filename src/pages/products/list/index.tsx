@@ -21,7 +21,8 @@ import {
 } from 'entities/products/api'
 import { ProductsTableColumns } from 'entities/products/ui/tableData/products'
 import type { ProductTableDataType } from 'entities/products/ui/tableData/products/types'
-import type { CreateProduct, Product } from 'entities/products/types'
+import type { ProductFormValues, Product } from 'entities/products/types'
+import { mapProductFormToCreateDto } from 'entities/products/mappers'
 import { useNavigate, useParams } from 'react-router-dom'
 import {useGetReferencesByTypeQuery} from "entities/references/api";
 import { DEFAULT_PAGINATION } from 'shared/config/pagination';
@@ -128,7 +129,6 @@ const Products = () => {
             shortName: productById.shortName,
             description: productById.description,
             gtin: productById.gtin,
-            icps: productById.classification?.icps,
             productType: productById.productGroup,
             aggregationQuantity: productById.aggregationQuantity,
             unit: productById.measurement?.unit,
@@ -172,15 +172,9 @@ const Products = () => {
         setModalState((prev) => ({...prev, [modalName] : value}));
     }
 
-    const handleRegisterProduct = async (values: CreateProduct) => {
+    const handleRegisterProduct = async (values: ProductFormValues) => {
         try {
-            const newData = {
-                ...values,
-                companyId: id,
-                expiration: Number(values.expiration), // 👈 здесь преобразование
-            };
-
-            await createProduct(newData).unwrap();
+            await createProduct(mapProductFormToCreateDto(values)).unwrap();
 
             notify.success(t("products.messages.success.createProduct"));
 

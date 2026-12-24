@@ -5,7 +5,7 @@ import type { Reference } from "entities/references/types";
 import type { SalesOrderFormValues } from "entities/salesOrders/mappers";
 import YandexAddressMap from "shared/ui/yandexAddressMap";
 import type { YandexResolvedAddress } from "shared/lib/yandexMaps";
-import { getReferenceValue } from "features/salesOrderCreate/lib/referenceMatch";
+import { getReferenceValue } from "entities/references/lib/referenceValue";
 
 export type AddressOwner = "sender" | "customer";
 

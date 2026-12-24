@@ -3,6 +3,7 @@ import type {
   DeleteCompanyDto,
   GetCompaniesDto,
   GetCompanyDto,
+  SearchCompaniesDto,
   UpdateCompanyDto,
 } from "@edem2000/amis.contracts/api/companies/requests";
 import type {
@@ -28,13 +29,6 @@ import { endpointAccessMap } from "shared/config/endpointAccessMap";
 
 const listTag = [{ type: ApiTags.Company, id: LIST_TAG_ID }];
 
-type SearchCompaniesParams = {
-  query: string;
-  page?: number;
-  limit?: number;
-  sortOrder?: "asc" | "desc";
-};
-
 export const organizationsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getCompanies: build.query<CompanyList, GetCompaniesDto>({
@@ -43,7 +37,7 @@ export const organizationsApi = baseApi.injectEndpoints({
       providesTags: listTag,
     }),
 
-    searchCompanies: build.query<CompanyList, SearchCompaniesParams>({
+    searchCompanies: build.query<CompanyList, SearchCompaniesDto>({
       query: ({ query, page = 1, limit = 10, sortOrder = "asc" }) =>
         request(endpointAccessMap.companiesSearch, {
           params: { query, page, limit, sortOrder },

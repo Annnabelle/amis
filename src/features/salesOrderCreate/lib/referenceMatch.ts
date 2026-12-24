@@ -1,3 +1,7 @@
+import {
+  getReferenceLabel,
+  getReferenceValue,
+} from "entities/references/lib/referenceValue";
 import type { Reference } from "entities/references/types";
 import type { LanguageKey } from "shared/lib/utils";
 
@@ -8,12 +12,6 @@ import type { LanguageKey } from "shared/lib/utils";
  * «г. Ташкент». Поэтому сравниваются не строки, а их очищенные варианты —
  * без типов территорий, без ё и без разделителей.
  */
-export const getReferenceValue = (reference: Reference) =>
-  reference.id ?? reference.alias;
-
-export const getReferenceLabel = (reference: Reference, language: LanguageKey) =>
-  reference.title[language] || reference.title.ru || reference.alias;
-
 export const getReferenceByValue = (items: Reference[], value?: string) =>
   items.find((item) => getReferenceValue(item) === value);
 
@@ -112,20 +110,6 @@ export const resolveReferenceByCandidates = (
       ),
     )
     .find(Boolean);
-};
-
-/** Значение справочника по названию из карточки компании. */
-export const resolveReferenceValue = (items: Reference[], value?: string) => {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return undefined;
-
-  const found = items.find((item) => {
-    const candidates = [item.id, item.alias, item.title.ru, item.title.en, item.title.uz];
-
-    return candidates.some((candidate) => candidate?.trim().toLowerCase() === normalized);
-  });
-
-  return found ? getReferenceValue(found) : undefined;
 };
 
 /** Строка для геокодера: страна, область, район, улица. */

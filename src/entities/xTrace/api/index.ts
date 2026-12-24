@@ -18,9 +18,7 @@ import type {
   CreateCompanyXTraceIntegration,
   UpdateCompanyXTraceIntegration,
   ValidateCompanyXTraceIntegrationToken,
-  ValidateCompanyXTraceToken,
   XTraceIntegrationTokenValidation,
-  XTraceTokenValidation,
 } from "entities/xTrace/types";
 import { ApiTags, baseApi, request, type SuccessOf } from "shared/api";
 import { endpointAccessMap } from "shared/config/endpointAccessMap";
@@ -56,18 +54,6 @@ export const xTraceApi = baseApi.injectEndpoints({
         response: SuccessOf<GetCompanyFakturaUzIntegrationResponseDto>
       ) => mapCompanyFakturaUzIntegrationDtoToEntity(response.integration),
       providesTags: fakturaUzTag,
-    }),
-
-    /** Проверка токена до активации компании: компании ещё нет, идёт глобально. */
-    validateCompanyXTraceToken: build.query<
-      XTraceTokenValidation,
-      ValidateCompanyXTraceToken
-    >({
-      query: (params) =>
-        request(endpointAccessMap.companiesValidateXTrace, { params }),
-      transformResponse: (
-        response: SuccessOf<ValidateCompanyXTraceTokenResponseDto>
-      ) => mapValidateCompanyXTraceTokenResponse(response.data),
     }),
 
     validateCompanyXTraceIntegrationToken: build.query<
@@ -134,7 +120,6 @@ export const xTraceApi = baseApi.injectEndpoints({
 export const {
   useGetCompanyXTraceIntegrationQuery,
   useGetCompanyFakturaUzIntegrationQuery,
-  useLazyValidateCompanyXTraceTokenQuery,
   useLazyValidateCompanyXTraceIntegrationTokenQuery,
   useCreateCompanyXTraceIntegrationMutation,
   useUpdateCompanyXTraceIntegrationMutation,

@@ -57,7 +57,7 @@ const DeliveryRoutesDetails = () => {
   const [closeDeliveryRoute] = useCloseDeliveryRouteMutation();
   const canListTasks = useCan(endpointAccessMap.deliveryRouteTasksList);
   const { data: tasks = [], isFetching: tasksLoading } = useGetDeliveryTasksQuery(
-    { routeId: id ?? '' },
+    { id: id ?? '' },
     { skip: !id || !canListTasks }
   );
   const [startDeliveryTaskHandover] = useStartDeliveryTaskHandoverMutation();

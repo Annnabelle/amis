@@ -9,7 +9,8 @@ import {
     useGetProductByIdQuery,
     useUpdateProductMutation,
 } from 'entities/products/api';
-import type { UpdateProductDto } from '@edem2000/amis.contracts/api/products/requests';
+import { mapProductFormToUpdateDto } from 'entities/products/mappers';
+import type { ProductFormValues } from 'entities/products/types';
 import MainLayout from 'widgets/appShell';
 import Heading from 'shared/ui/mainHeading';
 import CustomButton from 'shared/ui/button';
@@ -62,33 +63,33 @@ const ProductsEdit = () => {
         throw new Error("Company ID is required but not found in route params");
     }
 
-    const [form] = Form.useForm()
+    const [form] = Form.useForm<Partial<ProductFormValues>>()
 
     useEffect(() => {
         if (productById) {
+            // Только поля формы: setFieldsValue держит в сторе и те ключи,
+            // которых нет среди Form.Item, и они уезжали в запрос.
             form.setFieldsValue({
             name: productById.name,
             shortName: productById.shortName,
-            description: productById.description,
+            description: productById.description ?? undefined,
             gtin: productById.gtin,
-            icps: productById.classification?.icps,
-            productType: productById.productGroup,
+            productGroup: productById.productGroup,
+            manufacturerCountry: productById.manufacturerCountry,
             aggregationQuantity: productById.aggregationQuantity,
-            unit: productById.measurement?.unit,
-            amount: productById.measurement?.amount,
-            net: productById.weight?.net,
-            gross: productById.weight?.gross,
+            measurement: productById.measurement,
+            weight: productById.weight,
             price: productById.price,
             })
         }
     }, [productById, form])
 
-    const handleUpdateProduct = async (values: UpdateProductDto) => {
+    const handleUpdateProduct = async (values: Partial<ProductFormValues>) => {
         if (!id) return;
 
         try {
             // Карточка перечитается сама: мутация инвалидирует тег товара.
-            await updateProduct({ id, data: values }).unwrap();
+            await updateProduct({ id, data: mapProductFormToUpdateDto(values) }).unwrap();
             notify.success(t('products.messages.success.updateProduct'));
         } catch (err) {
             notify.error(
@@ -153,7 +154,7 @@ const ProductsEdit = () => {
                                 <TextAreaField name="description" label={t('products.addProductForm.label.description')} initialValue={productById.description} rules={[{ max: 200, message: t('products.validation.max200') }]} placeholder={t('products.addProductForm.placeholder.description')} />
                             </FormRow>
                             <FormRow>
-                                <TextField name={['gtin', 'unit']} label={t('products.gtin.unit')} initialValue={productById.gtin.unit} rules={[ { required: true, message: t('products.addProductForm.validation.required.gtin') }, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.icps')} />
+                                <TextField name={['gtin', 'unit']} label={t('products.gtin.unit')} initialValue={productById.gtin.unit} rules={[ { required: true, message: t('products.addProductForm.validation.required.gtin') }, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                                 <TextField name={['gtin', 'group']} label={t('products.gtin.group')} initialValue={productById.gtin.group} rules={[ { required: false}, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                             </FormRow>
                             <FormRow>
@@ -161,9 +162,8 @@ const ProductsEdit = () => {
                                 <TextField name={['gtin', 'box_lv_2']} label={t('products.gtin.box_lv_2')} initialValue={productById.gtin.box_lv_2} rules={[ { required: false}, { pattern: /^\d{14}$/, message: t('products.addProductForm.validation.pattern.gtin') }, ]} placeholder={t('products.addProductForm.placeholder.gtin')} />
                             </FormRow>
                             <FormRow>
-                                <TextField name="icps" label={t('products.addProductForm.label.icps')} initialValue={productById.classification?.icps} rules={[ { required: true, message: t('products.validation.required') }, { pattern: /^\d{14}$/, message: t('products.validation.icps') }, ]} placeholder={t('products.addProductForm.placeholder.icps')} />
                                 <SelectField
-                                    name="productType"
+                                    name="productGroup"
                                     label={t('products.addProductForm.label.productType')}
                                     initialValue={productById.productGroup}
                                     rules={[

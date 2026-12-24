@@ -55,11 +55,11 @@ const SalesOrdersDetails = () => {
   const customerRegionId = order?.customer.addressDetails.regionId;
 
   const { data: senderDistricts } = useGetDistrictsByRegionQuery(
-    senderRegionId ?? '',
+    { regionId: senderRegionId ?? '' },
     { skip: !senderRegionId }
   );
   const { data: customerDistricts } = useGetDistrictsByRegionQuery(
-    customerRegionId ?? '',
+    { regionId: customerRegionId ?? '' },
     { skip: !customerRegionId }
   );
   const districtsByRegionId = useMemo(() => {

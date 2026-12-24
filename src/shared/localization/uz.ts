@@ -999,7 +999,8 @@ const uz = {
       companyRequired: "Kompaniya majburiy",
       routeDateRequired: "Reys sanasi majburiy",
       salesOrdersRequired: "Iltimos, kamida bitta sotuv buyurtmasini tanlang",
-      plateNumberInvalid: "Mashina raqami formatda bo'lishi kerak: 00 A 000 AA yoki 00 000 AAA"
+      plateNumberInvalid: "Mashina raqami formatda bo'lishi kerak: 00 A 000 AA yoki 00 000 AAA",
+      crewRequired: "Reysning mashinasi, haydovchisi va agentini to'ldiring"
     },
     messages: {
       success: {
@@ -1206,6 +1207,7 @@ const uz = {
       created: "Yaratilgan",
       in_review: "Tekshiruvda",
       approved: "Tasdiqlangan",
+      send_failed: "Yuborishda xatolik",
       sent: "Yuborilgan",
       pending: "Kutilmoqda",
       completed: "Yakunlangan",
@@ -1733,8 +1735,8 @@ const uz = {
         tin: "STIR ni kiriting",
         legalName: "Yuridik nomni kiriting",
         director: "Direktor ma’lumotlarini kiriting",
-        region: "Hududni kiriting",
-        district: "Tumanni kiriting",
+        region: "Hududni tanlang",
+        district: "Tumanni tanlang",
         address: "Manzilni kiriting",
         bankName: "Xizmat ko‘rsatuvchi bankni kiriting",
         ccea: "OKED ni kiriting",
@@ -1761,8 +1763,8 @@ const uz = {
           displayName: "Iltimos, kompaniya nomini kiriting",
           legalName: "Iltimos, kompaniyaning yuridik nomini kiriting",
           director: "Iltimos, direktor ismini kiriting",
-          region: "Iltimos, mintaqani kiriting",
-          district: "Iltimos, tumanni kiriting",
+          region: "Iltimos, hududni tanlang",
+          district: "Iltimos, tumanni tanlang",
           address: "Iltimos, manzilni kiriting",
           bankName: "Iltimos, bank nomini kiriting",
           ccea: "Iltimos, hisob raqamini kiriting",
@@ -1852,7 +1854,6 @@ const uz = {
       max200: "Eng ko‘p uzunlik — 200 ta belgi",
       number: "To‘g‘ri raqam kiriting",
       decimal: "To‘g‘ri raqam kiriting (butun yoki o‘nlik)",
-      icps: "To‘g‘ri IKPU kiriting (14 raqam)",
       price: "To‘g‘ri narx kiriting"
     },
     addProductForm: {
@@ -1881,7 +1882,6 @@ const uz = {
         description: "Tavsif kiriting",
         gtin: "GTIN kiriting",
         barcode: "Shtrix-kodni kiriting",
-        icps: "IKPU kiriting",
         productType: "Mahsulot turini kiriting",
         aggregationQuantity: "Agregatsiya miqdorini kiriting",
         expiration: "Yaroqlilik muddatini kiriting",
@@ -1897,7 +1897,6 @@ const uz = {
         required: {
           gtin: "GTIN majburiy",
           barcode: "Shtrix-kod majburiy",
-          icps: "ICPS majburiy",
           productType: "Mahsulot turi majburiy",
           aggregationQuantity: "Agregatsiya miqdori majburiy",
           expiration: "Yaroqlilik muddati majburiy",
@@ -1912,7 +1911,6 @@ const uz = {
         pattern: {
           gtin: "To‘g‘ri GTIN kiriting (14 raqam)",
           barcode: "To‘g‘ri shtrix-kod kiriting (8 dan 14 gacha raqam)",
-          icps: "To‘g‘ri ICPS kiriting (14 raqam)",
           aggregationQuantity: "To‘g‘ri raqam kiriting",
           expiration: "To‘g‘ri raqam kiriting",
           measurementUnit: "Eng ko‘p uzunlik — 10 ta belgi",

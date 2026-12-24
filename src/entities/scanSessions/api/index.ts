@@ -1,6 +1,8 @@
 import type {
   CancelScanDto,
   CreateScanSessionDto,
+  ScanSessionDto,
+  ScanSessionParamsDto,
 } from "@edem2000/amis.contracts/api/scan-sessions/requests";
 import type {
   CancelScanResponseDto,
@@ -21,7 +23,7 @@ export type ScanCodeResult = {
   packageType: PackageType;
 };
 
-type ScanCodeArgs = { sessionId: string; code: string };
+type ScanCodeArgs = ScanSessionParamsDto & ScanSessionDto;
 
 export const scanSessionsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({

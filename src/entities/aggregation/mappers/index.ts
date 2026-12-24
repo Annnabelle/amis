@@ -1,9 +1,7 @@
 import type { AggregationReportResponseDto } from '@edem2000/amis.contracts/api/common/responses';
-import type { CreateAggregationReportDto } from '@edem2000/amis.contracts/api/reports/requests';
 import type { GetAggregationReportsResponse } from '@edem2000/amis.contracts/api/reports/responses';
 import type {
     AggregationReport,
-    CreateAggregationReport,
     GetAggregationReportsResponseTypes
 } from "entities/aggregation/types";
 
@@ -62,17 +60,3 @@ export function mapGetAggregationDtoToEntity (dto: GetAggregationReportsResponse
         status: dto.status,
     }
 }
-
-export function mapCreateAggregationToCreateAggregationDto (dto: CreateAggregationReport): CreateAggregationReportDto{
-    return {
-        documentDate: dto.documentDate.toISOString(),
-        parentOrderId: dto.parentOrderId,
-        parentBatchId: dto.parentBatchId,
-        childBatchId: dto.childBatchId,
-        childOrderId: dto.childOrderId,
-    }
-}
-
-
-
-
