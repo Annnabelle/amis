@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import {
   getStatusLabelKey,
   hasStatusInCatalog,
@@ -6,7 +7,11 @@ import {
   type StatusEntity,
 } from "shared/config/statusCatalog";
 
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+/**
+ * Тип берётся у i18next, а не описывается здесь: своя сигнатура с
+ * необязательными опциями перестала совпадать с t структурно.
+ */
+type TranslateFn = TFunction;
 
 /**
  * Не-хуковая версия: нужна в фабриках колонок таблиц, куда `t` приходит

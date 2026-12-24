@@ -1,6 +1,7 @@
 import { Alert, Segmented, Skeleton, Tabs } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import {
   getLifecycleTabFilters,
   getLifecycleTargetConfig,
@@ -33,10 +34,7 @@ const KIND_FILTER_ALL = "all";
 
 type KindFilter = typeof KIND_FILTER_ALL | LifecycleEventKind;
 
-const getTabLabel = (
-  tab: LifecycleTab,
-  t: (key: string, options?: Record<string, unknown>) => string
-) => {
+const getTabLabel = (tab: LifecycleTab, t: TFunction) => {
   if (tab.key === LIFECYCLE_ALL_TAB_KEY) return t("lifecycle.feedTabs.all");
   if (tab.vendor) {
     return t(`lifecycle.vendors.${tab.vendor}`, { defaultValue: tab.vendor });
