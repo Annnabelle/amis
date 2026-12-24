@@ -38,25 +38,49 @@ export const FormatUzbekPhoneNumber = (raw: unknown) => {
 
 export type LanguageKey = keyof MultiLanguage;
 
+/** Печатный символ: без управляющих и без DEL. */
+const isPrintable = (char: string) => {
+  const code = char.codePointAt(0) ?? 0;
+
+  return code >= 32 && code !== 127;
+};
+
+/**
+ * Имя файла приходит от сервера и уходит в атрибут download, поэтому путь из
+ * него вырезается: каталоги в имени файла браузеру разбирать незачем.
+ * Управляющие символы и кавычки выкидываются там же.
+ */
+const sanitizeFileName = (value: string) => {
+  const name = value.trim().split(/[/\\]/).pop() ?? "";
+  const cleaned = [...name]
+    .filter((char) => isPrintable(char) && char !== '"')
+    .join("")
+    .trim();
+
+  return cleaned === "" || cleaned === "." || cleaned === ".."
+    ? null
+    : cleaned;
+};
+
 export const getFileNameFromDisposition = (disposition?: string) => {
   if (!disposition) return null;
 
   // filename*=UTF-8''...
   const utf8Match = disposition.match(/filename\*=UTF-8''(.+)/i);
   if (utf8Match && utf8Match[1]) {
-    return decodeURIComponent(utf8Match[1]);
+    try {
+      return sanitizeFileName(decodeURIComponent(utf8Match[1]));
+    } catch {
+      // Битая percent-кодировка: имени нет, у вызывающего есть запасное.
+      return null;
+    }
   }
 
   // filename="..."
   const asciiMatch = disposition.match(/filename="(.+)"/i);
   if (asciiMatch && asciiMatch[1]) {
-    return asciiMatch[1];
+    return sanitizeFileName(asciiMatch[1]);
   }
 
   return null;
 };
-
-
-
-
-

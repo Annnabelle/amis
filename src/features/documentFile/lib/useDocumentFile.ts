@@ -9,6 +9,17 @@ import { notify } from "shared/lib/notify";
 const BLOB_LIFETIME = 60_000;
 
 /**
+ * Печатная форма — всегда PDF, и тип blob'а задаётся здесь, а не берётся из
+ * ответа: blob: наследует origin приложения, поэтому text/html из ответа
+ * исполнился бы в соседней вкладке как свой же скрипт, с доступом к сессии.
+ */
+const DOCUMENT_MIME_TYPE = "application/pdf";
+
+/** Тип ответа без параметров: "application/pdf; charset=utf-8" -> "application/pdf". */
+const getDeclaredMimeType = (blob: Blob) =>
+  blob.type.split(";")[0].trim().toLowerCase();
+
+/**
  * Печатная форма документа: открыть в соседней вкладке или скачать.
  *
  * Документ собирает бэкенд и отдаёт потоком, поэтому запрос идёт мимо кеша
@@ -37,9 +48,19 @@ export const useDocumentFile = ({
 
     try {
       const response = await loadFile(download);
-      const blob = new Blob([response.data], {
-        type: response.data.type || "application/pdf",
-      });
+      const declaredType = getDeclaredMimeType(response.data);
+
+      /**
+       * Пустой тип — сервер его не назвал, и это не повод отказывать. Названный
+       * чужой тип означает, что пришло не то: в соседнюю вкладку не идём.
+       */
+      if (!download && declaredType !== "" && declaredType !== DOCUMENT_MIME_TYPE) {
+        notify.error(openErrorMessage);
+
+        return;
+      }
+
+      const blob = new Blob([response.data], { type: DOCUMENT_MIME_TYPE });
       const url = window.URL.createObjectURL(blob);
 
       if (download) {
