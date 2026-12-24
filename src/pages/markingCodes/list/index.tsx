@@ -13,7 +13,7 @@ import { useGetMarkingCodeOrdersQuery } from 'entities/markingCodes/api'
 import OrderForm from '../create'
 import { useGetReferencesByTypeQuery } from 'entities/references/api'
 import type { OrderBatchPopulated } from 'entities/markingCodes/types'
-import type { OrderListQueryRequestDto } from 'entities/markingCodes/dtos';
+import type { OrderListQueryParams } from '@edem2000/amis.contracts/api/orders/requests';
 import { useSearchProductsQuery } from 'entities/products/api'
 import {useCreateUtilizationReportMutation} from "entities/utilization/api";
 import {notifyUtilizationReportsCreated} from "entities/utilization/lib/notifyCreated";
@@ -73,7 +73,7 @@ const MarkingCodes = () => {
         () => searchedMembershipsPage?.items ?? [],
         [searchedMembershipsPage]
     );
-    const [queryParams, setQueryParams] = useState<OrderListQueryRequestDto>({
+    const [queryParams, setQueryParams] = useState<OrderListQueryParams>({
         page: 1,
         limit: 10,
     });
@@ -192,9 +192,9 @@ const MarkingCodes = () => {
         }
       };
 
-    const updateQueryParam = <K extends keyof OrderListQueryRequestDto>(
+    const updateQueryParam = <K extends keyof OrderListQueryParams>(
         key: K,
-        value: OrderListQueryRequestDto[K]
+        value: OrderListQueryParams[K]
         ) => {
         setQueryParams(prev => ({
             ...prev,

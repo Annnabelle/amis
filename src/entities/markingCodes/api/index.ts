@@ -4,13 +4,13 @@ import type {
   CreateOrderDto,
   GetBatchDto,
   GetOrderDto,
+  OrderListQueryParams,
 } from "@edem2000/amis.contracts/api/orders/requests";
 import type {
   CreateOrderResponseDto,
   GetBatchResponseDto,
   GetOrderResponseDto,
 } from "@edem2000/amis.contracts/api/orders/responses";
-import type { OrderListQueryRequestDto } from "entities/markingCodes/dtos";
 import {
   mapBatchesDtoToEntity,
   mapCodeRowDtoToEntity,
@@ -38,7 +38,7 @@ const listTag = [{ type: ApiTags.MarkingCodeOrder, id: LIST_TAG_ID }];
 export const markingCodesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     /** Список заказов на коды: строка списка — партия внутри заказа. */
-    getMarkingCodeOrders: build.query<OrderBatchList, OrderListQueryRequestDto>({
+    getMarkingCodeOrders: build.query<OrderBatchList, OrderListQueryParams>({
       query: (params) => request(endpointAccessMap.ordersList, { params }),
       transformResponse: toPaginated(mapMarkingCodesDtoToEntity),
       providesTags: listTag,

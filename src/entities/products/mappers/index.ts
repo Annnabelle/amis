@@ -1,8 +1,10 @@
 import type { ProductResponseDto } from '@edem2000/amis.contracts/api/common/responses';
 import type { CreateProductResponseDto, ProductPackageResponseDto } from '@edem2000/amis.contracts/api/products/responses';
 import type { ProductGroup } from '@edem2000/amis.contracts';
-import type { CreateProductDto } from '@edem2000/amis.contracts/api/products/requests';
-import type { UpdateProductRequestDto } from 'entities/products/dtos';
+import type {
+    CreateProductDto,
+    UpdateProductDto,
+} from '@edem2000/amis.contracts/api/products/requests';
 import type { ProductFormValues, ProductPackage, Product } from "entities/products/types";
 import type {ErrorDto} from "shared/types/dtos";
 
@@ -41,7 +43,7 @@ export function mapProductFormToCreateDto(form: ProductFormValues): CreateProduc
 }
 
 /** Форма товара в запрос правки: присылается только заполненное. */
-export function mapProductFormToUpdateDto(form: Partial<ProductFormValues>): UpdateProductRequestDto {
+export function mapProductFormToUpdateDto(form: Partial<ProductFormValues>): UpdateProductDto {
     return {
         name: form.name,
         shortName: form.shortName,
