@@ -48,13 +48,15 @@ import {
   formatDeliveryCost,
 } from 'features/salesOrderCreate/lib/orderTotals';
 import {
-  buildGeocodeAddress,
-  getReferenceDebugInfo,
   getReferenceLabel,
   getReferenceValue,
+  resolveReferenceValue,
+} from 'entities/references/lib/referenceValue';
+import {
+  buildGeocodeAddress,
+  getReferenceDebugInfo,
   normalizeReferenceText,
   resolveReferenceByCandidates,
-  resolveReferenceValue,
 } from 'features/salesOrderCreate/lib/referenceMatch';
 import {
   calculateYandexRouteDistanceKm,

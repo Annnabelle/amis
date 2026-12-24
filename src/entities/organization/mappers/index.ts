@@ -44,8 +44,8 @@ export const mapOrganizationDtoToEntity = (dto: CompanyResponseDto): Company => 
 
 /**
  * Форма компании в запрос правки. Директор уходит в responsibleEmployees;
- * адрес — только когда у него есть regionId и districtId, иначе контракт
- * отклоняет вложенный объект целиком и правка не сохраняется вовсе.
+ * адрес — только когда регион и район выбраны: контракт требует их
+ * идентификаторы и иначе отклоняет вложенный объект целиком.
  */
 export const mapCompanyFormToUpdateDto = (
     values: CompanyFormValues
@@ -66,8 +66,6 @@ export const mapCompanyFormToUpdateDto = (
             ? {
               regionId: address.regionId,
               districtId: address.districtId,
-              region: address.region,
-              district: address.district,
               address: address.address ?? '',
             }
             : undefined,

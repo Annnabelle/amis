@@ -45,8 +45,8 @@ export type Company = {
 
 /**
  * Значения формы компании. Директор в форме — одна строка ФИО, в запросе это
- * responsibleEmployees.director; address сохраняется только с regionId и
- * districtId — без них контракт его не принимает.
+ * responsibleEmployees.director; регион и район выбираются справочником,
+ * названия к ним подставляет сервер по идентификаторам.
  */
 export type CompanyFormValues = {
   displayName?: string;
@@ -56,8 +56,6 @@ export type CompanyFormValues = {
   address?: {
     regionId?: string;
     districtId?: string;
-    region?: string;
-    district?: string;
     address?: string;
   };
   bankDetails?: BankDetailsDto;

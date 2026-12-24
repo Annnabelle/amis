@@ -2,36 +2,127 @@ import { useTranslation } from "react-i18next";
 import { notify } from 'shared/lib/notify';
 import { routes } from "shared/config/routes";
 import { useParams } from "react-router-dom";
-import {useEffect} from "react";
+import {useEffect, useMemo} from "react";
 import {
     useGetCompanyByIdQuery,
     useUpdateCompanyMutation,
 } from "entities/organization/api";
+import {
+    useGetRegionsQuery,
+    useLazyGetDistrictsByRegionQuery,
+} from "entities/references/api";
+import {
+    getReferenceLabel,
+    getReferenceValue,
+    resolveReferenceValue,
+} from "entities/references/lib/referenceValue";
 import { getApiErrorMessage } from "shared/api";
+import { endpointAccessMap } from "shared/config/endpointAccessMap";
+import { RequiredDataAlert } from "entities/access/ui";
 import { mapCompanyFormToUpdateDto } from 'entities/organization/mappers';
 import type { CompanyFormValues } from 'entities/organization/types';
 import MainLayout from "widgets/appShell";
 import Heading from "shared/ui/mainHeading";
 import CustomButton from "shared/ui/button";
 import FormComponent from "shared/ui/formComponent";
-import { FormActions, FormGrid, FormRow, TextField } from "shared/ui/form";
+import { FormActions, FormGrid, FormRow, SelectField, TextField } from "shared/ui/form";
 import PhoneInput from "shared/ui/phoneInput";
 import {Form} from "antd";
+import { normalizeLanguage } from 'shared/lib/language';
 import { useNavigationBack } from 'shared/lib/utils';
 
 const OrganizationsEdit = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigateBack = useNavigationBack();
     const { id } = useParams<{ id: string }>();
-    const { data: organizationById } = useGetCompanyByIdQuery(
+    const { data: organizationById, error: companyError } = useGetCompanyByIdQuery(
         { id: id ?? '' },
         { skip: !id }
     );
     const [updateCompany] = useUpdateCompanyMutation();
     const [form] = Form.useForm<CompanyFormValues>()
+    const currentLanguage = normalizeLanguage(i18n.language);
+    const {
+        data: regions = [],
+        isFetching: regionsLoading,
+        error: regionsError,
+    } = useGetRegionsQuery();
+    const [loadDistricts, { data: districts = [], isFetching: districtsLoading }] =
+        useLazyGetDistrictsByRegionQuery();
+    /** Без справочников регион и район не выбрать, а без них не сохранить. */
+    const referencesError = regionsError
+        ? getApiErrorMessage(regionsError, t('common.error'))
+        : null;
+    const organizationError = companyError
+        ? getApiErrorMessage(companyError, t('common.error'))
+        : null;
+    const regionId = Form.useWatch(["address", "regionId"], form);
+    const regionOptions = useMemo(
+        () =>
+            regions.map((region) => ({
+                value: getReferenceValue(region),
+                label: getReferenceLabel(region, currentLanguage),
+            })),
+        [regions, currentLanguage]
+    );
+    const districtOptions = useMemo(
+        () =>
+            districts.map((district) => ({
+                value: getReferenceValue(district),
+                label: getReferenceLabel(district, currentLanguage),
+            })),
+        [districts, currentLanguage]
+    );
+
+    /** Район выбирается внутри региона: смена региона сбрасывает выбор. */
+    const handleRegionChange = (value: string) => {
+        form.setFieldValue(["address", "districtId"], undefined);
+        void loadDistricts({ regionId: value }, true);
+    };
     // const productGroupReferences = useAppSelector(
     //     (state) => state.references.references.productGroup
     // ) ?? [];
+
+    /**
+     * У записей, заведённых до перехода на идентификаторы, регион лежит
+     * названием — оно подбирается по справочнику, иначе список пуст и
+     * компания не сохранится.
+     */
+    const addressRegionId =
+        organizationById?.address?.regionId ??
+        resolveReferenceValue(regions, organizationById?.address?.region);
+    const addressDistrictName = organizationById?.address?.district;
+    const addressDistrictId = organizationById?.address?.districtId;
+
+    /** Регион подставляется отдельно: справочник приходит позже карточки. */
+    useEffect(() => {
+        if (!addressRegionId) return;
+        if (form.getFieldValue(["address", "regionId"])) return;
+
+        form.setFieldValue(["address", "regionId"], addressRegionId);
+    }, [addressRegionId, form]);
+
+    useEffect(() => {
+        if (!addressRegionId) return;
+
+        void loadDistricts({ regionId: addressRegionId }, true);
+    }, [addressRegionId, loadDistricts]);
+
+    /**
+     * Район известен только после того, как подтянулись районы региона.
+     * Подставляется один раз: выбранный руками район и смена региона
+     * пользователем остаются нетронутыми.
+     */
+    useEffect(() => {
+        if (!districts.length) return;
+        if (regionId !== addressRegionId) return;
+        if (form.getFieldValue(["address", "districtId"])) return;
+
+        form.setFieldValue(
+            ["address", "districtId"],
+            addressDistrictId ?? resolveReferenceValue(districts, addressDistrictName)
+        );
+    }, [districts, regionId, addressRegionId, addressDistrictId, addressDistrictName, form]);
 
     useEffect(() => {
         if (organizationById) {
@@ -51,12 +142,6 @@ const OrganizationsEdit = () => {
                     : undefined,
 
                 address: {
-                    // Идентификаторы региона и района контракт требует в
-                    // запросе, а формой не правятся — переносятся как есть.
-                    regionId: organizationById.address?.regionId,
-                    districtId: organizationById.address?.districtId,
-                    region: organizationById.address?.region,
-                    district: organizationById.address?.district,
                     address: organizationById.address?.address,
                 },
 
@@ -111,6 +196,13 @@ const OrganizationsEdit = () => {
 
   return (
     <MainLayout>
+        <RequiredDataAlert
+            endpoints={[
+                endpointAccessMap.companiesRead,
+                endpointAccessMap.referencesRead,
+            ]}
+            errors={[organizationError, referencesError]}
+        />
         <FormComponent
             form={form}
             onFinish={(values) => {
@@ -137,11 +229,27 @@ const OrganizationsEdit = () => {
                             <h4 className="title">{t('organizations.subtitles.address')} </h4>
                         </div>
                         <FormRow>
-                            <TextField name={['address', 'region']} label={t('organizations.addUserForm.label.region')} initialValue={organizationById.address.region} placeholder={t('organizations.addUserForm.placeholder.region')} />
-                            <TextField name={['address', 'district']} label={t('organizations.addUserForm.label.district')} initialValue={organizationById.address.district} placeholder={t('organizations.addUserForm.placeholder.district')} />
+                            <SelectField
+                                name={['address', 'regionId']}
+                                label={t('organizations.addUserForm.label.region')}
+                                rules={[{ required: true, message: t('organizations.addUserForm.validation.required.region') }]}
+                                loading={regionsLoading}
+                                options={regionOptions}
+                                onChange={handleRegionChange}
+                                placeholder={t('organizations.addUserForm.placeholder.region')}
+                            />
+                            <SelectField
+                                name={['address', 'districtId']}
+                                label={t('organizations.addUserForm.label.district')}
+                                rules={[{ required: true, message: t('organizations.addUserForm.validation.required.district') }]}
+                                disabled={!regionId}
+                                loading={districtsLoading}
+                                options={districtOptions}
+                                placeholder={t('organizations.addUserForm.placeholder.district')}
+                            />
                         </FormRow>
                         <FormRow>
-                            <TextField name={['address', 'address']} label={t('organizations.addUserForm.label.address')} initialValue={organizationById.address.address} placeholder={t('organizations.addUserForm.placeholder.address')} />
+                            <TextField name={['address', 'address']} label={t('organizations.addUserForm.label.address')} initialValue={organizationById.address.address} rules={[{ required: true, message: t('organizations.addUserForm.validation.required.address') }]} placeholder={t('organizations.addUserForm.placeholder.address')} />
                         </FormRow>
                         <div className="form-divider-title">
                             <h4 className="title">{t('organizations.subtitles.bankDetails')}</h4>

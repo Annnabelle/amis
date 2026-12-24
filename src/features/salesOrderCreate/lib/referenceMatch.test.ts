@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import type { Reference } from "entities/references/types";
 import {
-  buildGeocodeAddress,
   getReferenceLabel,
   getReferenceValue,
+  resolveReferenceValue,
+} from "entities/references/lib/referenceValue";
+import {
+  buildGeocodeAddress,
   normalizeReferenceText,
   resolveReferenceByCandidates,
-  resolveReferenceValue,
 } from "features/salesOrderCreate/lib/referenceMatch";
 
 const reference = (id: string, ru: string, uz?: string, en?: string): Reference =>
