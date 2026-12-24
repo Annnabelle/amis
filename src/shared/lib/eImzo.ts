@@ -52,12 +52,13 @@ const E_IMZO_HTTP_PORT = 64646;
 const E_IMZO_LAUNCH_URL = 'eimzo://';
 const REQUEST_TIMEOUT_MS = 30_000;
 
-const apiKeys = config.eImzoApiKeys?.length > 0 ? config.eImzoApiKeys : [
-  'localhost',
-  '96D0C1491615C82B9A54D9989779DF825B690748224C2B04F500F370D51827CE2644D8D4A82C18184D73AB8530BB8ED537269603F61DB0D03D2104ABF789970B',
-  '127.0.0.1',
-  'A7BCFA5D490B351BE0754130DF03A068F855DB4333D43921125B9CF2670EF6A40370C646B90401955E1F7BC9CDBF59CE0B2C5467D820BE189C845D0B79CFC96F',
-];
+/**
+ * Ключи E-IMZO выдаёт вендор под конкретный домен, поэтому они приходят от
+ * окружения. Запасных в коде нет: ключи для localhost молча подписывали бы
+ * на стенде вместо честной ошибки настройки. Локально их кладут в
+ * runtime-config.js.
+ */
+const apiKeys = config.eImzoApiKeys;
 
 const getSocketUrl = () => {
   const isHttps = window.location.protocol === 'https:';
@@ -188,6 +189,10 @@ class EImzoClient {
 
   async installApiKeys() {
     if (this.apiKeysInstalled) return;
+
+    if (apiKeys.length === 0) {
+      throw new Error('customsCodes.eImzoErrors.apiKeysMissing');
+    }
 
     await this.request({
       name: 'apikey',

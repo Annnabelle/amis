@@ -2241,6 +2241,7 @@ const en = {
       resumeError: "Failed to restart processing."
     },
     eImzoErrors: {
+      apiKeysMissing: "E-IMZO is not configured: the environment did not provide API keys. Contact your administrator.",
       noDescription: "E-IMZO did not return an error description.",
       keyNotFound: "Key was not found. Check that the key file is in the DSKEYS folder.",
       badPassword: "Invalid key password.",

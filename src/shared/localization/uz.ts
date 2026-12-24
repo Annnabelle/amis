@@ -2241,6 +2241,7 @@ const uz = {
       resumeError: "Ishlov berishni qaytadan boshlab bo‘lmadi."
     },
     eImzoErrors: {
+      apiKeysMissing: "E-IMZO sozlanmagan: muhit API kalitlarini bermadi. Administratorga murojaat qiling.",
       noDescription: "E-IMZO xato tavsifini qaytarmadi.",
       keyNotFound: "Kalit topilmadi. Kalit fayli DSKEYS papkasida ekanini tekshiring.",
       badPassword: "Kalit paroli noto‘g‘ri.",
