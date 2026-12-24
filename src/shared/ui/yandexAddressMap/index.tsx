@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Spin } from "antd";
+import { debugLog } from "shared/lib/debugLog";
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
@@ -64,16 +65,16 @@ const YandexAddressMap = ({
   const updateAddressByLocation = useCallback((nextLocation: { latitude: number; longitude: number }) => {
     geocodeByLocation(nextLocation).then((nextAddress) => {
       if (!nextAddress) {
-        console.warn("[SalesOrdersAddressMap] skip form update: reverse geocode returned no address");
+        debugLog.warn("[SalesOrdersAddressMap] skip form update: reverse geocode returned no address");
         return;
       }
 
       skipNextAddressGeocodeRef.current = true;
       if (nextAddress.address) {
-        console.info("[SalesOrdersAddressMap] set address field", nextAddress.address);
+        debugLog.info("[SalesOrdersAddressMap] set address field", nextAddress.address);
         onAddressChangeRef.current(nextAddress.address);
       }
-      console.info("[SalesOrdersAddressMap] pass address to reference resolver", nextAddress);
+      debugLog.info("[SalesOrdersAddressMap] pass address to reference resolver", nextAddress);
       onAddressSelectRef.current?.(nextAddress);
     });
   }, []);

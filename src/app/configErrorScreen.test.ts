@@ -23,4 +23,16 @@ describe("экран «Приложение не настроено»", () => {
   it("без корневого узла ничего не делает и не падает", () => {
     expect(() => renderConfigErrorScreen(["API_BASE_URL"])).not.toThrow();
   });
+
+  /** Имена полей приходят из файла окружения, разметкой они не становятся. */
+  it("показывает имя поля текстом, а не разметкой", () => {
+    document.body.innerHTML = '<div id="root"></div>';
+
+    renderConfigErrorScreen(["<img src=x onerror=alert(1)>"]);
+
+    const root = document.getElementById("root");
+
+    expect(root?.querySelector("img")).toBeNull();
+    expect(root?.textContent).toContain("<img src=x onerror=alert(1)>");
+  });
 });
